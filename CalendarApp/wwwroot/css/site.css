@@ -1,0 +1,222 @@
+html {
+    font-size: 14px;
+    position: relative;
+    min-height: 100%;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+body {
+    margin-bottom: 60px;
+    background: linear-gradient(180deg, #fff, var(--bg-soft));
+}
+
+/* Focus efektleri */
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 .1rem #fff, 0 0 0 .25rem #258cfb;
+}
+
+/* Navbar */
+.navbar .dropdown-menu {
+    min-width: 12rem;
+}
+
+.navbar .nav-link.active {
+    font-weight: 600;
+}
+
+/* Auth sayfalarý */
+.auth-wrap {
+    min-height: calc(100vh - 120px);
+    display: grid;
+    place-items: center;
+}
+
+.auth-card {
+    max-width: 460px;
+    width: 100%;
+    border: 1px solid rgba(0,0,0,.06);
+    border-radius: 1rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,.06);
+    background: #fff;
+}
+
+.brand-badge {
+    font-weight: 700;
+    letter-spacing: .5px;
+}
+
+.small-muted {
+    color: #6b7280;
+    font-size: .9rem;
+}
+
+/* Temel renk deðiþkenleri */
+:root {
+    --brand: #3b82f6;
+    --brand-600: #2563eb;
+    --bg-soft: #f8fafc;
+    --card-border: rgba(0,0,0,.08);
+    --text-muted: #6b7280;
+    --today: #fde68a;
+    --weekend: #f3f4f6;
+}
+
+/* Kart */
+.app-card {
+    border: 1px solid var(--card-border);
+    border-radius: 1rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,.06);
+    background: #fff;
+}
+
+/* Takvim */
+.table.calendar {
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+    .table.calendar thead th {
+        font-weight: 600;
+        color: #111827;
+        background: #fff;
+    }
+
+    .table.calendar td {
+        vertical-align: top;
+        padding: 1rem;
+        border: 1px solid #eef2f7;
+        background: #fff;
+        transition: .15s transform;
+    }
+
+        .table.calendar td:hover {
+            transform: translateY(-1px);
+        }
+
+/* Gün baþlýðý */
+.day-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+}
+
+.day-num {
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1;
+    padding: .2rem .5rem;
+    border-radius: .5rem;
+    background: #f3f4f6;
+}
+
+.btn-add {
+    display: none;
+    border-radius: .5rem;
+    font-size: .75rem;
+    padding: .15rem .45rem;
+}
+
+.table.calendar td:hover .btn-add {
+    display: inline-block;
+}
+
+/* Durumlar */
+.is-today {
+    outline: 2px solid var(--today);
+    outline-offset: -2px;
+    border-radius: .5rem;
+}
+
+.is-out {
+    color: var(--text-muted);
+    background: #fafafa;
+}
+
+.is-weekend {
+    background: var(--weekend);
+}
+
+/* Etkinlik etiketleri */
+.event-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    font-size: .8rem;
+    padding: .2rem .5rem;
+    border-radius: .6rem;
+    background: rgba(59,130,246,.12);
+    color: var(--brand-600);
+    border: 1px solid rgba(59,130,246,.15);
+}
+
+    .event-pill .dot {
+        width: .5rem;
+        height: .5rem;
+        border-radius: 50%;
+        background: var(--brand);
+    }
+
+.event-red {
+    background: #f8d7da;
+    color: #842029;
+    border: 1px solid #f5c2c7;
+}
+
+.event-purple {
+    background: #e2d4f0;
+    color: #5a189a;
+    border: 1px solid #d4bce9;
+}
+
+.event-blue {
+    background: #cfe2ff;
+    color: #084298;
+    border: 1px solid #bfd6ff;
+}
+
+.event-default {
+    background: #e5e7eb;
+    color: #374151;
+    border: 1px solid rgba(0,0,0,.08);
+}
+
+/* Responsive */
+@media (max-width: 576px) {
+    .table.calendar td {
+        padding: .6rem;
+    }
+
+    .btn-add {
+        display: none;
+    }
+
+    .chart-box {
+        position: relative;
+        height: 160px;
+    }
+
+    .chart-box-lg {
+        height: 200px;
+    }
+}
+
+@media (min-width: 577px) and (max-width: 768px) {
+    .chart-box {
+        height: 200px;
+    }
+
+    .chart-box-lg {
+        height: 260px;
+    }
+}

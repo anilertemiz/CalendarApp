@@ -1,0 +1,145 @@
+﻿@model CalendarApp.Areas.Admin.Models.UserDetailsVM
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Kullanıcı Detayı";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+
+    var weeklyJson = JsonSerializer.Serialize(Model.Weekly);
+    var monthlyJson = JsonSerializer.Serialize(Model.Monthly);
+    var yearlyJson = JsonSerializer.Serialize(Model.Yearly);
+
+    var weekTotal = Model.Weekly?.Sum(x => x.Hours) ?? 0m;
+    var monthTotal = Model.Monthly?.Sum(x => x.Hours) ?? 0m;
+    var yearTotal = Model.Yearly?.Sum(x => x.Hours) ?? 0m;
+}
+
+<div class="app-card p-3 p-md-4 mb-3">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h4 class="m-0">👤 @Model.FullName <small class="text-muted">(@Model.Email)</small></h4>
+        <a class="btn btn-sm btn-outline-secondary" href="/Admin/Users">
+            ← Listeye Dön
+        </a>
+
+
+    </div>
+
+    <hr class="my-3" />
+
+    <div class="row g-3 mb-3">
+        <div class="col-12 col-md-4">
+            <div class="p-3 border rounded-3 h-100">
+                <div class="text-muted">Bu Hafta</div>
+                <div class="fs-4 fw-semibold">@weekTotal.ToString("0.##") sa</div>
+                <div class="small text-muted">Günlere göre dağılım aşağıda</div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="p-3 border rounded-3 h-100">
+                <div class="text-muted">Bu Ay</div>
+                <div class="fs-4 fw-semibold">@monthTotal.ToString("0.##") sa</div>
+                <div class="small text-muted">Gün gün toplam</div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="p-3 border rounded-3 h-100">
+                <div class="text-muted">Bu Yıl</div>
+                <div class="fs-4 fw-semibold">@yearTotal.ToString("0.##") sa</div>
+                <div class="small text-muted">Aylara göre toplam</div>
+            </div>
+        </div>
+    </div>
+
+    <form asp-action="Details" method="get" class="d-flex align-items-center gap-2 mb-3">
+        <input type="hidden" name="id" value="@Model.Id" />
+
+        <select name="month" class="form-select w-auto">
+            @for (int m = 1; m <= 12; m++)
+            {
+                <option value="@m" @(ViewBag.SelectedMonth == m ? "selected" : "")>
+                    @(new DateTime(2000, m, 1).ToString("MMMM"))
+                </option>
+            }
+        </select>
+
+        <select name="year" class="form-select w-auto">
+            @for (int y = 2020; y <= 2030; y++)
+            {
+                <option value="@y" @(ViewBag.SelectedYear == y ? "selected" : "")>@y</option>
+            }
+        </select>
+
+        <button type="submit" class="btn btn-primary">Göster</button>
+    </form>
+
+
+    <div class="row g-3">
+        <div class="col-12 col-lg-6">
+            <div class="p-3 border rounded-3">
+                <h6 class="mb-2">Haftalık Çalışma Saatleri</h6>
+                <div class="chart-box" style="height:250px">
+                    <canvas id="weeklyChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+            <div class="p-3 border rounded-3">
+                <h6 class="mb-2">Aylık Çalışma Saatleri</h6>
+                <div class="chart-box" style="height:250px">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="p-3 border rounded-3">
+                <h6 class="mb-2">Yıllık Çalışma Saatleri</h6>
+                <div class="chart-box" style="height:300px">
+                    <canvas id="yearlyChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const weekly = @Html.Raw(weeklyJson);
+        const monthly = @Html.Raw(monthlyJson);
+        const yearly = @Html.Raw(yearlyJson);
+
+        const commonOpts = {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: { label: c => `${(c.parsed.y ?? c.parsed) || 0} saat` }
+            }
+          },
+          scales: {
+            x: { ticks: { font: { size: 10 } } },
+            y: { beginAtZero: true, ticks: { callback: v => v + ' sa', font: { size: 10 } } }
+          }
+        };
+
+        new Chart(document.getElementById('weeklyChart'), {
+          type: 'bar',
+          data: { labels: weekly.map(x => x.Label), datasets: [{ data: weekly.map(x => Number(x.Hours) || 0), borderWidth: 1, backgroundColor: "rgba(75,192,192,0.6)" }] },
+          options: commonOpts
+        });
+
+        new Chart(document.getElementById('monthlyChart'), {
+          type: 'line',
+          data: { labels: monthly.map(x => x.Label), datasets: [{ data: monthly.map(x => Number(x.Hours) || 0), tension: .3, pointRadius: 3, borderWidth: 2, borderColor:"rgba(153,102,255,1)", backgroundColor:"rgba(153,102,255,0.3)" }] },
+          options: commonOpts
+        });
+
+        new Chart(document.getElementById('yearlyChart'), {
+          type: 'bar',
+          data: { labels: yearly.map(x => x.Label), datasets: [{ data: yearly.map(x => Number(x.Hours) || 0), borderWidth: 1, backgroundColor: "rgba(255,159,64,0.6)" }] },
+          options: commonOpts
+        });
+    </script>
+}

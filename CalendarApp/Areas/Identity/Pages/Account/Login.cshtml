@@ -1,0 +1,64 @@
+﻿@page
+@model CalendarApp.Areas.Identity.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Giriş yap";
+}
+
+<div class="auth-wrap">
+    <div class="auth-card bg-white p-4 p-md-5">
+        <div class="mb-3 text-center">
+            <div class="brand-badge mb-1" style="font-family: 'Times New Roman', serif; font-size: 1.5rem; font-weight: bold;">📅DailyCommit</div>
+            <h4 class="mb-1">Giriş yap</h4>
+            <div class="small-muted">Hesabınızla oturum açın.</div>
+        </div>
+
+        <form id="account" method="post" class="mb-3">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label">E-Posta</label>
+                <input asp-for="Input.Email" class="form-control form-control-lg" autocomplete="username" />
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-2">
+                <label asp-for="Input.Password" class="form-label">Şifre</label>
+                <input asp-for="Input.Password" class="form-control form-control-lg" autocomplete="current-password" />
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
+
+            <div class="text-center small-muted mb-3" >
+                <a class="small" asp-page="./ForgotPassword" style="text-align:center">Şifremi unuttum?</a>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg w-100">Giriş yap</button>
+
+        </form>
+
+        <div class="text-center small-muted">
+            Hesabın yok mu?
+            <a asp-page="./Register">Kayıt ol</a>
+        </div>
+
+
+        @* *@
+        @if (Model.ExternalLogins?.Count > 0)
+        {
+            <hr class="my-4" />
+            <div class="text-center small-muted mb-2">Veya aşağıdakilerle giriş yap</div>
+            <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                @foreach (var provider in Model.ExternalLogins)
+                {
+                    <button type="submit" class="btn btn-outline-secondary w-100 mb-2"
+                            name="provider" value="@provider.Name" title="@provider.DisplayName ile giriş yap">
+                        @provider.DisplayName
+                    </button>
+                }
+            </form>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

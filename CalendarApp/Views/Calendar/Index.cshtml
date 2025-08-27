@@ -1,0 +1,289 @@
+﻿@model CalendarApp.Models.MonthViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = $"{Model.MonthName} {Model.Year}";
+    var baseDate = new DateTime(Model.Year, Model.Month, 1);
+}
+@functions {
+    string GetColorClass(decimal duration)
+    {
+        if (duration >= 1.0m && duration < 3.0m) return "event-red";     
+        if (duration >= 3.0m && duration < 5.0m) return "event-purple";  
+        if (duration >= 5.0m) return "event-blue";    
+        return "event-default";
+    }
+}
+
+<div class="app-card p-3 p-md-4 mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+            <form method="get" asp-action="Index" class="d-flex gap-2">
+                <select name="month" class="form-select form-select-sm" style="width:auto">
+                    @for (int m = 1; m <= 12; m++)
+                    {
+                        <option value="@m" selected="@(m == ViewBag.SelectedMonth ? "selected" : null)">
+                            @(new DateTime(2000, m, 1).ToString("MMMM", new CultureInfo("tr-TR")))
+                        </option>
+                    }
+                </select>
+
+                <select name="year" class="form-select form-select-sm" style="width:auto">
+                    @for (int y = 2020; y <= 2030; y++)
+                    {
+                        <option value="@y" selected="@(y == ViewBag.SelectedYear ? "selected" : null)">
+                            @y
+                        </option>
+                    }
+                </select>
+
+
+                <button type="submit" class="btn btn-sm btn-outline-primary">Git</button>
+            </form>
+        </div>
+
+        <div class="btn-group">
+            <a class="btn btn-outline-secondary"
+               asp-action="Index"
+               asp-route-year="@baseDate.AddMonths(-1).Year"
+               asp-route-month="@baseDate.AddMonths(-1).Month">« Önceki</a>
+            <a class="btn btn-outline-primary"
+               asp-action="Index"
+               asp-route-year="@DateTime.Today.Year"
+               asp-route-month="@DateTime.Today.Month">Bugün</a>
+            <a class="btn btn-outline-secondary"
+               asp-action="Index"
+               asp-route-year="@baseDate.AddMonths(1).Year"
+               asp-route-month="@baseDate.AddMonths(1).Month">Sonraki »</a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table calendar mb-0">
+            <thead>
+                <tr class="text-center">
+                    <th>Pzt</th>
+                    <th>Sal</th>
+                    <th>Çar</th>
+                    <th>Per</th>
+                    <th>Cum</th>
+                    <th>Cmt</th>
+                    <th>Paz</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int r = 0; r < 6; r++)
+                {
+                    <tr>
+                        @for (int c = 0; c < 7; c++)
+                        {
+                            var cell = Model.Cells[r * 7 + c];
+                            var isToday = cell.Date.Date == DateTime.Today;
+
+                            <td class="cal-cell @(cell.IsCurrentMonth ? "" : "is-out") @(isToday ? "is-today" : "")">
+                                <div class="d-flex justify-content-between align-items-center mb-2"
+                                     data-day data-date="@cell.Date.ToString("yyyy-MM-dd")"
+                                     title="Çift tıklayın: etkinlik ekleyin">
+                                    <span class="fw-semibold">@cell.Date.Day</span>
+                                    <button type="button" class="btn btn-sm btn-primary btn-add"
+                                            data-add data-date="@cell.Date.ToString("yyyy-MM-dd")">Ekle</button>
+                                </div>
+
+                                @foreach (var ev in cell.Events)
+                                {
+                                    <div class="mt-1">
+                                        <button type="button"
+                                                class="event-pill @GetColorClass(ev.Duration)"
+                                                data-edit
+                                                data-id="@ev.Id"
+                                                data-date="@ev.Date.ToString("yyyy-MM-dd")"
+                                                data-title="@ev.Title"
+                                                data-desc="@ev.Description"
+                                                data-duration="@ev.Duration.ToString(CultureInfo.InvariantCulture)"
+                                                data-link="@ev.Link">
+                                            <span class="dot"></span>
+                                            @ev.Title (@ev.Duration.ToString("0.##", new CultureInfo("tr-TR")) sa)
+                                        </button>
+
+                                        @if (!string.IsNullOrEmpty(ev.Link))
+                                        {
+                                            <div>
+                                                <a href="@ev.Link" target="_blank" class="small text-primary">
+                                                    🔗 Etkinlik Linki
+                                                </a>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="eventModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 id="modalTitle" class="modal-title">Etkinlik</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+
+            <form id="eventForm" method="post" asp-controller="Calendar" asp-action="Create">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <input type="hidden" name="Id" id="evId" value="0" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Tarih</label>
+                        <input id="evDate" name="Date" type="date" class="form-control" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Başlık</label>
+                        <input id="evTitle" name="Title" class="form-control" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Süre(Saat)</label>
+                        <input id="evDuration" name="Duration" type="text"
+                               inputmode="decimal" pattern="^\s*\d+([.,]\d+)?\s*$"
+                               class="form-control" required />
+                    </div>
+
+                    <div class="mb-0">
+                        <label class="form-label">Açıklama</label>
+                        <textarea id="evDesc" name="Description" class="form-control" rows="3"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Link</label>
+                        <input id="evLink" name="Link" type="url" class="form-control"
+                               placeholder="https://example.com" />
+                    </div>
+                </div>
+            </form>
+
+            <div class="modal-footer justify-content-between align-items-center">
+                <form id="deleteForm" method="post" asp-controller="Calendar" asp-action="Delete"
+                      class="m-0"
+                      onsubmit="return confirm('Silmek istediğinize emin misiniz?');">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="delId" />
+                    <input type="hidden" name="date" id="delDate" />
+                    <button type="submit" class="btn btn-danger me-2" id="btnDelete">Sil</button>
+                </form>
+
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                    <button type="submit" class="btn btn-primary" id="btnSave" form="eventForm">Kaydet</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        window.addEventListener('DOMContentLoaded', function () {
+            const modalEl = document.getElementById('eventModal');
+            const modal = (window.bootstrap && bootstrap.Modal) ? new bootstrap.Modal(modalEl) : null;
+
+            const form = document.getElementById('eventForm');
+            const titleEl = document.getElementById('modalTitle');
+
+            const evId = document.getElementById('evId');
+            const evDate = document.getElementById('evDate');
+            const evTitle = document.getElementById('evTitle');
+            const evDesc = document.getElementById('evDesc');
+            const evDuration = document.getElementById('evDuration');
+            const evLink = document.getElementById('evLink');
+
+            const delId = document.getElementById('delId');
+            const delDate = document.getElementById('delDate');
+            const btnDelete = document.getElementById('btnDelete');
+
+            function safeShowModal() {
+                if (modal) modal.show();
+                else { modalEl.classList.add('show'); modalEl.style.display = 'block'; }
+            }
+
+            function openCreate(dateStr) {
+                titleEl.textContent = 'Etkinlik Ekle';
+                form.setAttribute('action', '@Url.Action("Create", "Calendar")');
+                evId.value = 0;
+                evDate.value = dateStr || '';
+                evTitle.value = '';
+                evDesc.value = '';
+                evDuration.value = '';
+                evLink.value = '';
+
+                btnDelete.classList.add('d-none');
+                delId.value = '';
+                delDate.value = '';
+                safeShowModal();
+            }
+
+            function openEdit(data) {
+                titleEl.textContent = 'Etkinliği Düzenle';
+                form.setAttribute('action', '@Url.Action("Update", "Calendar")');
+                evId.value = data.id;
+                evDate.value = data.date;
+                evTitle.value = data.title || '';
+                evDesc.value = data.desc || '';
+                evDuration.value = (data.duration || '').toString();
+                evLink.value = data.link || '';
+
+                btnDelete.classList.remove('d-none');
+                delId.value = data.id;
+                delDate.value = data.date;
+                safeShowModal();
+            }
+
+            document.addEventListener('click', function (e) {
+                const addBtn = e.target.closest('[data-add]');
+                if (addBtn) { e.preventDefault(); openCreate(addBtn.dataset.date); return; }
+
+                const editBtn = e.target.closest('[data-edit]');
+                if (editBtn) {
+                    e.preventDefault();
+                    openEdit({
+                        id: editBtn.dataset.id,
+                        date: editBtn.dataset.date,
+                        title: editBtn.dataset.title,
+                        desc: editBtn.dataset.desc,
+                        duration: editBtn.dataset.duration,
+                        link: editBtn.dataset.link
+                    });
+                }
+            });
+
+            document.addEventListener('dblclick', function (e) {
+                const dayHead = e.target.closest('[data-day]');
+                if (dayHead) openCreate(dayHead.dataset.date);
+            });
+
+            form.addEventListener('submit', function (e) {
+                const raw = (evDuration.value || '').trim();
+                if (!raw) return;
+
+                let t = raw.replace(/\s+/g, '');
+                if (/[.,]$/.test(t)) t += '0';
+
+                const unified = t.replace(',', '.');
+                const num = Number(unified);
+                if (!isFinite(num)) {
+                    e.preventDefault();
+                    alert('Lütfen geçerli bir süre giriniz (örn: 2,5).');
+                    return;
+                }
+
+                evDuration.value = num.toString().replace('.', ',');
+            });
+        });
+    </script>
+}

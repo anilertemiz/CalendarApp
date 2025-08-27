@@ -1,0 +1,64 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = null; 
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin Panel</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @RenderSection("Styles", required: false)
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sol Menü -->
+            <aside class="col-md-3 col-lg-2 border-end pt-3 bg-light vh-100">
+                <div class="d-flex align-items-center mb-3">
+                    <span class="fw-bold">⚙️ Admin Panel</span>
+                </div>
+                <ul class="nav flex-column small">
+                    <li class="nav-item mb-1">
+                        <a class="nav-link @(ViewData["Title"]?.ToString()=="Dashboard" ? "active fw-bold" : "")"
+                           asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                            📊 Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item mb-1">
+                        <a class="nav-link" asp-area="" asp-controller="Calendar" asp-action="Index">
+                            📅 Takvim
+                        </a>
+                    </li>
+                    <li class="nav-item mb-1">
+                        <a class="nav-link d-flex align-items-center gap-2"
+                           asp-area="Admin" asp-controller="Users" asp-action="Index">
+                            👥 <span>Kullanıcılar</span>
+                        </a>
+                    </li>
+                    <li class="nav-item mt-2">
+                        <form method="post" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/">
+                            <button type="submit" class="nav-link btn btn-link text-danger p-0 w-100 text-start">
+                                🚪 Çıkış
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </aside>
+
+            <!-- İçerik -->
+            <main class="col-md-9 col-lg-10 p-4">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,67 @@
+﻿@model IEnumerable<CalendarApp.Areas.Admin.Controllers.UserListItemVM>
+@{
+    ViewData["Title"] = "Kullanıcılar";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+<div class="app-card p-3 p-md-4 mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="m-0">👥 Kullanıcılar</h4>
+        <form method="get" class="d-flex gap-2">
+            <input type="text" name="q" value="@ViewBag.Search" class="form-control form-control-sm" placeholder="Ara (ad/e-posta)" />
+            <button class="btn btn-sm btn-outline-primary">Ara</button>
+        </form>
+    </div>
+
+    @if (TempData["Ok"] != null)
+    {
+        <div class="alert alert-success">@TempData["Ok"]</div>
+    }
+    @if (TempData["Err"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Err"]</div>
+    }
+
+    <div class="table-responsive">
+        <table class="table table-sm align-middle">
+            <thead>
+                <tr>
+                    <th style="width:60px">#</th>
+                    <th>Kullanıcı Adı</th>
+                    <th>E-posta</th>
+                    <th>Roller</th>
+                    <th class="text-end" style="width:220px">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    var i = 1;
+                    foreach (var u in Model)
+                    {
+                        <tr>
+                            <td>@i</td>
+                            <td>@u.UserName</td>
+                            <td>@u.Email</td>
+                            <td>@(string.IsNullOrWhiteSpace(u.Roles) ? "—" : u.Roles)</td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-primary me-1"
+                                   href="@Url.Action("Details","Users", new { area = "Admin", id = u.Id })">
+                                    Detay
+                                </a>
+
+                                <form method="post"
+                                      action="@Url.Action("Delete","Users", new { area = "Admin" })"
+                                      class="d-inline"
+                                      onsubmit="return confirm('Silinsin mi?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@u.Id" />
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Sil</button>
+                                </form>
+                            </td>
+                        </tr>
+                        i++;
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
